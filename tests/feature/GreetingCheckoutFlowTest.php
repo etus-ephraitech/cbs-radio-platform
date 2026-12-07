@@ -186,4 +186,58 @@ final class GreetingCheckoutFlowTest extends AppFeatureTestCase
         $this->assertStringContainsString('Gifts with it', $visible);
         $this->assertStringContainsString('Song dedication', $visible);
     }
+
+    // ------------------------------------------------------------------ a gift chosen on the homepage
+
+    public function testAGiftChosenOnTheHomepageIsCarriedThroughTheOccasionPage(): void
+    {
+        $gift = $this->makeGift(['name' => 'Song dedication', 'type' => 'dedication', 'price' => 25000]);
+
+        $body    = $this->get('booking?gift=' . $gift['id'])->getBody();
+        $visible = $this->visible($body);
+
+        $this->assertStringContainsString('Song dedication is added to your greeting', $visible);
+        $this->assertStringContainsString('href="' . site_url('booking/birthdays') . '?gift=' . $gift['id'] . '"', $body, 'Every occasion carries the gift on.');
+        $this->assertStringContainsString(site_url('gifts?gift=' . $gift['id']), $body, 'Sending it without a greeting is still offered.');
+    }
+
+    public function testTheGreetingFormOpensWithTheChosenGiftAdded(): void
+    {
+        $gift  = $this->makeGift(['name' => 'Song dedication', 'type' => 'dedication', 'price' => 25000]);
+        $other = $this->makeGift(['name' => 'Birthday E-card', 'price' => 5000]);
+
+        $body = $this->get('booking/birthdays?gift=' . $gift['id'])->getBody();
+
+        $this->assertMatchesRegularExpression('/name="gifts\[' . $gift['id'] . '\]"[^>]*value="1"/', $body, 'One of the chosen gift, ready to pay with the greeting.');
+        $this->assertMatchesRegularExpression('/name="gifts\[' . $other['id'] . '\]"[^>]*value="0"/', $body, 'The others are not added.');
+        $this->assertStringContainsString('id="pickedGift"', $body);
+    }
+
+    public function testAGiftThatCannotGoWithAGreetingIsQuietlyLeftOut(): void
+    {
+        $retired = $this->makeGift(['name' => 'Retired gift', 'is_active' => 0]);
+        $shop    = $this->makeHostedGift(['name' => 'Flower Bouquet']);
+
+        foreach ([(string) $retired['id'], (string) $shop['id'], 'abc', '-3', '99999'] as $id) {
+            $occasions = $this->get('booking?gift=' . rawurlencode($id))->getBody();
+            $form      = $this->get('booking/birthdays?gift=' . rawurlencode($id))->getBody();
+
+            $this->assertStringNotContainsString('is added to your greeting', $occasions, "gift={$id}");
+            $this->assertStringNotContainsString('id="pickedGift"', $form, "gift={$id}");
+            $this->assertStringContainsString('href="' . site_url('booking/birthdays') . '"', $occasions, "gift={$id}: plain occasion links");
+        }
+    }
+
+    public function testAGreetingWithTheChosenGiftIsPaidForOnce(): void
+    {
+        $gift = $this->makeGift(['name' => 'Song dedication', 'type' => 'dedication', 'price' => 25000]);
+
+        $this->post('booking', $this->form(['gifts' => [$gift['id'] => '1']]))->assertRedirect();
+
+        $booking = $this->db->table('bookings')->get()->getRowArray();
+        $visible = $this->visible($this->get('booking/' . $booking['id'] . '/pay')->getBody());
+
+        $this->assertStringContainsString('UGX 55,000', $visible, 'Package 30,000 + dedication 25,000, one payment.');
+        $this->assertStringContainsString('Song dedication', $visible);
+    }
 }

@@ -173,13 +173,15 @@ final class LandingPageTest extends AppFeatureTestCase
         $this->assertSame(1, substr_count($body, 'gifts/cart/add'), 'Only the delivered gift is bought with the cart.');
     }
 
-    public function testAGiftOfOursOffersSendThisAndNeverTheCart(): void
+    public function testAGiftOfOursLeadsIntoAGreetingAndNeverTheCart(): void
     {
         $gift = $this->makeGift(['name' => 'Birthday E-card', 'price' => 5000]);
 
         $body = html_entity_decode($this->body(), ENT_QUOTES | ENT_HTML5, 'UTF-8');
 
-        $this->assertStringContainsString('href="' . site_url('gifts?gift=' . $gift['id']) . '"', $body);
+        $this->assertStringContainsString('href="' . site_url('booking?gift=' . $gift['id']) . '"', $body, 'Into the greeting flow: occasion, package, message, then the gift.');
+        $this->assertStringContainsString('Add to a greeting', $body);
+        $this->assertStringNotContainsString(site_url('gifts?gift='), $body, 'Not the stand-alone gift form.');
         $this->assertStringNotContainsString('gifts/cart/add', $body);
         $this->assertStringNotContainsString('partner shop', $body, 'No shop notice when no shop gift is shown.');
     }

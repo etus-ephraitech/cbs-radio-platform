@@ -40,12 +40,15 @@ class BookingController extends BaseController
 
     /**
      * Step 1: category grid (homepage "Send a Greeting" quick action
-     * lands here).
+     * lands here). booking?gift=<id> comes from a gift's "Add to a greeting"
+     * on the homepage: the visitor picks the occasion, and the gift rides
+     * along to the greeting form, already added.
      */
     public function index()
     {
         return ui_view('booking/categories', [
             'categories' => $this->categoryModel->active(),
+            'pickedGift' => $this->pickedGift(),
         ]);
     }
 
@@ -64,6 +67,7 @@ class BookingController extends BaseController
         }
 
         $isoDayOfWeek = (int) date('N', strtotime('today'));
+        $gifts        = (new GiftModel())->orderable();
 
         return ui_view('booking/create', [
             'category'        => $category,
@@ -78,7 +82,9 @@ class BookingController extends BaseController
                 (new MessageTemplateModel())->forCategory((int) $category['id'])
             ),
             // Gifts that can ride along with the greeting and be paid for in the same payment.
-            'gifts'           => (new GiftModel())->orderable(),
+            'gifts'           => $gifts,
+            // The gift chosen on the homepage (booking/<slug>?gift=<id>), added to the form already; null if none.
+            'pickedGift'      => $this->pickedGift($gifts),
             'giftMaxQuantity' => GreetingCheckoutService::MAX_QUANTITY,
             'giftMaxCount'    => GreetingCheckoutService::MAX_GIFTS,
         ]);
@@ -222,5 +228,31 @@ class BookingController extends BaseController
             'booking'    => $booking,
             'giftOrders' => (new GiftOrderModel())->bundledWithBooking($bookingId),
         ]);
+    }
+
+    /**
+     * The gift named by ?gift=<id>, when it can go with a greeting: active, and not one bought through a partner
+     * shop's checkout (those have their own cart). Anything else (missing, switched off, a shop gift, not a number)
+     * is ignored, and the visitor simply continues without a gift.
+     *
+     * @param array<int, array<string, mixed>>|null $orderable the orderable gifts, when the caller has them already
+     *
+     * @return array<string, mixed>|null
+     */
+    protected function pickedGift(?array $orderable = null): ?array
+    {
+        $id = (string) $this->request->getGet('gift');
+
+        if ($id === '' || ! ctype_digit($id) || (int) $id < 1) {
+            return null;
+        }
+
+        foreach ($orderable ?? (new GiftModel())->orderable() as $gift) {
+            if ((int) $gift['id'] === (int) $id) {
+                return $gift;
+            }
+        }
+
+        return null;
     }
 }

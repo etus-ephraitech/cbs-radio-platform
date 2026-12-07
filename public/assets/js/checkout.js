@@ -345,6 +345,10 @@
         current = n;
         furthest = Math.max(furthest, n);
         steps.forEach(function (s) { s.hidden = int(s.dataset.step, 0) !== n; });
+        // "<gift> is added to your greeting" (a gift chosen on the homepage) matters until the Gifts step, where
+        // the gift itself is in view; after that the summary carries it.
+        var picked = $('pickedGift');
+        if (picked) { picked.hidden = n >= 4; }
         updateIndicators();
         if (n === order[order.length - 1]) { buildReview(); }
 

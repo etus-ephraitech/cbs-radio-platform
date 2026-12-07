@@ -167,6 +167,17 @@
 .ck-tag--gold { background: #FFF1CC; color: #6B4D00; }
 .ck-tag--ok { background: var(--ck-ok-bg); color: #11522B; }
 
+/* ------------------------------------------------------------------ a gift chosen before the greeting */
+.ck-picked-gift { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.25rem; padding: 1rem 1.25rem; border: 2px solid var(--gold); }
+.ck-picked-gift-text { display: grid; gap: .15rem; flex: 1; min-width: 0; }
+.ck-picked-gift-text strong { font-family: var(--display); font-size: 1.1rem; overflow-wrap: anywhere; }
+.ck-picked-gift-text span { color: var(--muted); font-size: .95rem; }
+@media (max-width: 560px) {
+    .ck-picked-gift { flex-wrap: wrap; }
+    .ck-picked-gift-text { flex-basis: calc(100% - 4.4rem); }
+    .ck-picked-gift .ck-link { margin-left: auto; min-height: 0; }
+}
+
 /* ------------------------------------------------------------------ occasion cards */
 .ck-occasions { display: grid; gap: 1.1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); }
 .ck-occasion { display: flex; flex-direction: column; gap: .75rem; padding: 1.4rem; border-radius: var(--ck-radius); background: #fff; color: var(--ink);
