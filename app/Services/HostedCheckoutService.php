@@ -72,7 +72,9 @@ class HostedCheckoutService
             }
         }
 
-        $vendorIds = array_unique(array_map(static fn (array $gift): int => (int) $gift['vendor_id'], $gifts));
+        // array_values: $gifts is keyed by gift id, and array_map/array_unique keep those keys, so without it there
+        // is no [0] below (an "Undefined array key 0" on every checkout).
+        $vendorIds = array_values(array_unique(array_map(static fn (array $gift): int => (int) $gift['vendor_id'], $gifts)));
 
         if (count($vendorIds) !== 1) {
             return $this->refused('Gifts from different shops are paid separately. Please check out one shop at a time.');
