@@ -273,7 +273,7 @@ $hasHosted = in_array(true, array_map(static fn (array $g): bool => ! empty($g['
                                                 <button type="submit" class="ck-btn ck-btn--gold" aria-label="Add <?= esc($gift['name'], 'attr') ?> to your cart">Add to cart</button>
                                             </form>
                                         <?php else: ?>
-                                            <a class="ck-btn ck-btn--ink" href="<?= site_url('gifts?gift=' . (int) $gift['id']) ?>" aria-label="Send <?= esc($gift['name'], 'attr') ?>">Send this</a>
+                                            <a class="ck-btn ck-btn--ink" href="<?= site_url('booking?' . http_build_query(['gift' => (int) $gift['id']])) ?>" aria-label="Add <?= esc($gift['name'], 'attr') ?> to a greeting">Add to a greeting</a>
                                         <?php endif; ?>
                                     </div>
                                 </div>
@@ -321,7 +321,7 @@ $hasHosted = in_array(true, array_map(static fn (array $g): bool => ! empty($g['
                                                 <button type="submit" class="ck-btn ck-btn--gold" aria-label="Add <?= esc($gift['name'], 'attr') ?> to your cart">Add to cart</button>
                                             </form>
                                         <?php else: ?>
-                                            <a class="ck-btn ck-btn--ink" href="<?= site_url('gifts?gift=' . (int) $gift['id']) ?>" aria-label="Send <?= esc($gift['name'], 'attr') ?>">Send this</a>
+                                            <a class="ck-btn ck-btn--ink" href="<?= site_url('booking?' . http_build_query(['gift' => (int) $gift['id']])) ?>" aria-label="Add <?= esc($gift['name'], 'attr') ?> to a greeting">Add to a greeting</a>
                                         <?php endif; ?>
                                     </div>
                                 </div>

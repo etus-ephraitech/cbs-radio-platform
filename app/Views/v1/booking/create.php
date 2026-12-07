@@ -14,6 +14,7 @@
  * @var \Config\CbsRadio           $config
  * @var int                        $giftMaxQuantity
  * @var int                        $giftMaxCount
+ * @var array<string, mixed>|null  $pickedGift      the gift chosen on the homepage (?gift=<id>), added already
  */
 $this->setVar('lean', true);
 $this->setVar('fullTitle', null); // the page title below names this page; never a title left from another page
@@ -31,6 +32,10 @@ $dayNames  = [1 => 'Mon', 2 => 'Tue', 3 => 'Wed', 4 => 'Thu', 5 => 'Fri', 6 => '
 $maxClock  = (int) floor($config->voiceNoteMaxSeconds / 60) . ':' . str_pad((string) ($config->voiceNoteMaxSeconds % 60), 2, '0', STR_PAD_LEFT);
 $tick      = cbs_icon_svg('check', .95);
 $oldShow   = (string) old('show_id');
+$pickedGift ??= null;
+// A gift chosen on the homepage starts with one in the basket. When the form comes back from the server with what
+// was typed (old input), that wins: the visitor may have removed it or changed the quantity.
+$pickedId  = $pickedGift !== null && ! $resume ? (int) $pickedGift['id'] : 0;
 ?>
 <?= $this->extend(ui_layout('public')) ?>
 
@@ -101,6 +106,17 @@ $oldShow   = (string) old('show_id');
             <p id="announce" class="bk-sr" aria-live="polite"></p>
 
             <div class="ck-main">
+
+                <?php if ($pickedId > 0): ?>
+                    <?php $giftLook = cbs_gift_look($pickedGift['type']); ?>
+                    <div class="ck-card ck-picked-gift" id="pickedGift" role="status">
+                        <span class="ck-art ck-art--<?= esc($giftLook['tone'], 'attr') ?>"><?= cbs_icon_svg($giftLook['icon']) ?></span>
+                        <div class="ck-picked-gift-text">
+                            <strong><?= esc($pickedGift['name']) ?> is added to your greeting</strong>
+                            <span>Choose a package and write your message first. You can change the gift or its quantity at step 4, Gifts.</span>
+                        </div>
+                    </div>
+                <?php endif; ?>
 
                 <!-- ============================================================ 2. package -->
                 <section class="ck-panel ck-step" data-step="2" aria-labelledby="step2Title">
@@ -290,7 +306,7 @@ $oldShow   = (string) old('show_id');
                             <?php foreach ($gifts as $gift): ?>
                                 <?php
                                 $giftLook = cbs_gift_look($gift['type']);
-                                $qty      = (int) old('gifts.' . $gift['id']);
+                                $qty      = $pickedId === (int) $gift['id'] ? 1 : (int) old('gifts.' . $gift['id']);
                                 $qtyId    = 'gift-qty-' . (int) $gift['id'];
                                 ?>
                                 <div class="ck-gift<?= $qty > 0 ? ' is-selected' : '' ?>" data-gift

@@ -15,7 +15,7 @@ $this->setVar('metaDescription', 'Send an e-card, airtime, a shout-out, a song d
 
 $asset   = static fn (string $path): string => base_url($path) . (is_file(FCPATH . $path) ? '?v=' . filemtime(FCPATH . $path) : '');
 $errors  = (array) (session('errors') ?? []);
-$picked  = (string) service('request')->getGet('gift'); // /gifts?gift=12 comes from the homepage's "Send this"
+$picked  = (string) service('request')->getGet('gift'); // /gifts?gift=12: "Send <gift> without a greeting" on the occasion page
 $oldGift = (string) old('gift_id') !== '' ? (string) old('gift_id') : (ctype_digit($picked) ? $picked : '');
 $tick    = cbs_icon_svg('check', .95);
 $hostedGifts = $hostedGifts ?? [];
