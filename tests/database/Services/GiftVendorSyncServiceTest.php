@@ -105,6 +105,19 @@ final class GiftVendorSyncServiceTest extends AppTestCase
         $this->assertSame('0', (string) (new GiftModel())->findByVendorProduct((int) $vendor['id'], 'A1')['stock_available']);
     }
 
+    public function testStockTheVendorCannotTellIsUnknownNotSoldOut(): void
+    {
+        $vendor = $this->makeVendor(['slug' => 'acme']);
+        $client = new FakeVendorClient([$this->product('A1', ['stock' => 0])]);
+        $sync   = $this->syncing(['acme' => $client]);
+        $sync->syncAll();
+
+        $client->catalog = [$this->product('A1', ['stock' => null])];
+        $sync->syncAll();
+
+        $this->assertNull((new GiftModel())->findByVendorProduct((int) $vendor['id'], 'A1')['stock_available'], 'Back on sale; the cart asks the vendor before anything is bought.');
+    }
+
     public function testSyncingAgainUpdatesWhatChangedWithoutDuplicating(): void
     {
         $vendor = $this->makeVendor(['slug' => 'acme']);

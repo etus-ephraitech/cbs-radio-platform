@@ -150,6 +150,19 @@ final class KataleGiftClientTest extends AppTestCase
         $this->assertSame([7, 0, 0], array_column($this->client()->fetchCatalog(), 'stock'));
     }
 
+    public function testAGiftListedWithoutItsInventoriesHasStockWeDoNotKnowRatherThanNone(): void
+    {
+        $row = $this->row(['id' => 4]);
+        unset($row['inventories']);
+        FakeHttpGateway::install(body: $this->page([$row]));
+
+        $gift = $this->client()->fetchCatalog()[0];
+
+        $this->assertArrayHasKey('stock', $gift);
+        $this->assertNull($gift['stock'], 'Unknown stock leaves the gift on sale; the cart checks it with the shop.');
+        $this->assertArrayNotHasKey('inventories', $gift);
+    }
+
     public function testACatalogueThatCannotBeReadIsAFailedSyncNotAShortOne(): void
     {
         FakeHttpGateway::install()
