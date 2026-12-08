@@ -117,36 +117,7 @@
 .hp-show-days { color: var(--muted); font-size: .95rem; margin: 0; }
 .hp-show-card .hp-live { position: absolute; top: 1rem; right: 1rem; margin: 0; padding: .25rem .7rem .25rem .55rem; background: #FDE7E7; color: #7A1010; font-size: .8rem; }
 
-/* ------------------------------------------------------------------ gifts */
-.hp-gifts { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); margin: 0; padding: 0; list-style: none; }
-.hp-gift { display: flex; flex-direction: column; overflow: hidden; border-radius: var(--ck-radius); background: #fff; box-shadow: var(--ck-shadow);
-    transition: transform .18s, box-shadow .18s; }
-.hp-gift:hover { transform: translateY(-3px); box-shadow: var(--ck-shadow-lift); }
-.hp-gift-media { position: relative; display: grid; place-items: center; aspect-ratio: 4 / 3; color: #fff; background: linear-gradient(135deg, #4C6FD6, var(--ink)); }
-.hp-gift-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.hp-gift-glyph { display: grid; place-items: center; width: 4.6rem; height: 4.6rem; border-radius: 50%; background: rgba(255, 255, 255, .22); }
-.hp-gift-glyph svg { width: 2.2rem; height: 2.2rem; }
-.hp-tone--rose { background: linear-gradient(135deg, #FF8FA5, #D6336C); }
-.hp-tone--gold { background: linear-gradient(135deg, #FFC542, #F08C00); }
-.hp-tone--teal { background: linear-gradient(135deg, #3DD6C0, #0B8F86); }
-.hp-tone--violet { background: linear-gradient(135deg, #A78BFA, #6D3FD9); }
-.hp-tone--red { background: linear-gradient(135deg, #FF7E70, #D62828); }
-.hp-tone--navy { background: linear-gradient(135deg, #4C6FD6, var(--ink)); }
-.hp-tone--slate { background: linear-gradient(135deg, #8EA0C4, #46557A); }
-.hp-gift-badge { position: absolute; left: .8rem; top: .8rem; z-index: 1; display: inline-flex; align-items: center; gap: .35rem; padding: .25rem .7rem;
-    border-radius: 999px; background: #fff; color: var(--ink); font-size: .8rem; font-weight: 700; box-shadow: 0 4px 12px -6px rgba(0, 0, 0, .4); }
-.hp-gift-body { display: flex; flex: 1; flex-direction: column; gap: .4rem; padding: 1.1rem 1.25rem 1.3rem; }
-.hp-gift h4 { margin: 0; font-family: var(--display); font-weight: 800; font-size: 1.12rem; line-height: 1.2; letter-spacing: -.01em; }
-.hp-subhead { display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem .8rem; margin: 2.25rem 0 1rem; font-size: 1.3rem; scroll-margin-top: 1rem; }
-.hp-subhead:first-of-type { margin-top: 0; }
-.hp-subhead svg { align-self: center; color: #9A3412; }
-.hp-subhead small { color: var(--muted); font-family: var(--body); font-weight: 400; font-size: .95rem; letter-spacing: 0; }
-.hp-gift-kind { margin: 0; color: var(--muted); font-size: .88rem; }
-.hp-gift-desc { margin: 0; color: var(--muted); font-size: .93rem; }
-.hp-gift-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem .75rem; margin-top: auto; padding-top: .75rem; }
-.hp-gift-foot form { margin: 0; }
-.hp-gift-foot .ck-btn { min-height: 2.75rem; padding: .4rem 1.1rem; white-space: nowrap; }
-.hp-gift-price { font-family: var(--display); font-weight: 800; font-size: 1.25rem; letter-spacing: -.01em; white-space: nowrap; }
+/* ------------------------------------------------------------------ gifts (the cards themselves are .gc in site.css) */
 .hp-gifts-note { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.5rem; margin: 1.75rem 0 0; color: var(--muted); font-size: .95rem; }
 .hp-gifts-note span { display: inline-flex; align-items: center; gap: .45rem; }
 .hp-gifts-note svg { color: #17803D; }
@@ -198,7 +169,6 @@
 
 @media (max-width: 560px) {
     .hp-actions .ck-btn { flex: 1 1 100%; }
-    .hp-gift-media { aspect-ratio: 16 / 9; }
     .hp-stage { padding-bottom: 4.5rem; }
     .hp-steps { grid-template-columns: 1fr; }
     .hp-chip { font-size: .85rem; }
@@ -209,7 +179,6 @@
 
 @media (prefers-reduced-motion: reduce) {
     .hp-eq span, .hp-chip, .hp-live i { animation: none; }
-    .hp-gift { transition: none; }
     .hp-eq span { transform: scaleY(.6); }
     .hp-occasion { transition: none; }
 }

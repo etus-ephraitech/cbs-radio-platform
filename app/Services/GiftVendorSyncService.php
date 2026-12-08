@@ -84,8 +84,11 @@ class GiftVendorSyncService
                 }
             }
 
+            // A stock of null is the vendor saying it does not know right now (Katale lists a product without its
+            // inventories): the gift stays on sale as "stock unknown" instead of being hidden as sold out, and the
+            // cart asks the vendor again before anything is bought.
             if (array_key_exists('stock', $item)) {
-                $data['stock_available'] = (int) $item['stock'];
+                $data['stock_available'] = $item['stock'] === null ? null : (int) $item['stock'];
             }
 
             if ($existing !== null) {

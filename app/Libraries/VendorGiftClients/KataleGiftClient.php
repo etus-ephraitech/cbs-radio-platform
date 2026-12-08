@@ -62,9 +62,19 @@ class KataleGiftClient implements VendorGiftClientInterface, HostedCheckoutClien
             foreach ((array) ($answer['body']['data'] ?? []) as $row) {
                 $gift = is_array($row) ? $this->normalizeGift($row) : null;
 
-                if ($gift !== null) {
-                    $catalog[] = $gift;
+                if ($gift === null) {
+                    continue;
                 }
+
+                // A product listed without its inventories has stock we don't know, which is not the same as none:
+                // reported as 0, the sync would mark it out of stock and the site would hide it. Report it as
+                // unknown (null) instead. (The checkout asks Katale for the live stock either way.)
+                if (! array_key_exists('inventories', $row)) {
+                    $gift['stock'] = null;
+                    unset($gift['inventories']);
+                }
+
+                $catalog[] = $gift;
             }
 
             $last = max(1, (int) ($answer['body']['last_page'] ?? 1));

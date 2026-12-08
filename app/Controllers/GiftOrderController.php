@@ -27,32 +27,72 @@ class GiftOrderController extends BaseController
     }
 
     /**
-     * Digital/vendor gifts catalog (homepage "Send a Gift" quick action
-     * lands here) — local and vendor-sourced gifts shown together.
-     * Optional ?booking_id= attaches the gift to an existing booking
-     * instead of standing alone.
+     * The gift shop (homepage "Send a Gift" lands here): our gifts and every vendor's in one grid. Our own, and
+     * vendor gifts paid through us, can be added to a greeting or sent on their own with the form at the bottom;
+     * gifts from a partner shop with its own checkout (Katale) go in the gift cart and are paid on the shop's page.
+     * Optional ?booking_id= sends one of our gifts with a greeting already made instead.
      */
     public function index()
     {
         $hosted   = [];
         $standard = [];
 
-        // Gifts from a partner shop with its own checkout (Katale) are bought through the gift cart and paid on the
-        // shop's page; everything else is ordered with the form below and paid through us.
         foreach ($this->giftModel->active() as $gift) {
-            if ($gift['source'] === GiftModel::SOURCE_VENDOR && in_array($gift['vendor_driver'] ?? '', GiftVendorModel::HOSTED_DRIVERS, true)) {
-                $hosted[] = $gift;
+            $isVendor = $gift['source'] === GiftModel::SOURCE_VENDOR;
+
+            // A switched-off vendor's gifts are not for sale, here or anywhere else.
+            if ($isVendor && (int) ($gift['vendor_active'] ?? 1) !== 1) {
+                continue;
+            }
+
+            if ($isVendor && in_array($gift['vendor_driver'] ?? '', GiftVendorModel::HOSTED_DRIVERS, true)) {
+                $hosted[] = $gift + ['hosted' => true];
             } else {
-                $standard[] = $gift;
+                $standard[] = $gift + ['hosted' => false];
             }
         }
 
+        $bookingId = $this->request->getGet('booking_id');
+
         return ui_view('gifts/catalog', [
+            // Every gift for the grid, ours and the partner shop's taking turns, cheapest first in each.
+            'shopGifts'   => $this->interleave($standard, $hosted),
+            // Ours only, for the "send it on its own" form (partner-shop gifts are never ordered through it).
             'gifts'       => $standard,
             'hostedGifts' => $hosted,
             'cartCount'   => (new GiftCart())->count(),
-            'bookingId'   => $this->request->getGet('booking_id'),
+            'bookingId'   => is_string($bookingId) && ctype_digit($bookingId) && (int) $bookingId > 0 ? (int) $bookingId : null,
         ]);
+    }
+
+    /**
+     * Two lists into one, taking turns, each cheapest first: the grid reads as one mixed catalogue rather than ours
+     * followed by the shop's.
+     *
+     * @param array<int, array<string, mixed>> $first
+     * @param array<int, array<string, mixed>> $second
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    protected function interleave(array $first, array $second): array
+    {
+        $cheapestFirst = static fn (array $a, array $b): int => (float) $a['price'] <=> (float) $b['price'];
+
+        usort($first, $cheapestFirst);
+        usort($second, $cheapestFirst);
+
+        $mixed = [];
+
+        while ($first !== [] || $second !== []) {
+            if ($first !== []) {
+                $mixed[] = array_shift($first);
+            }
+            if ($second !== []) {
+                $mixed[] = array_shift($second);
+            }
+        }
+
+        return $mixed;
     }
 
     public function store()

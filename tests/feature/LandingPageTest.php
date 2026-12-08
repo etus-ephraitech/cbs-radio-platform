@@ -158,7 +158,7 @@ final class LandingPageTest extends AppFeatureTestCase
         $this->assertStringNotContainsString('Add to your greeting', $body, 'No greeting group when there are no greeting gifts.');
     }
 
-    public function testGiftsFromEveryVendorAreShownInTheirOwnGroups(): void
+    public function testGiftsFromEveryVendorAreMixedTogetherInOneGrid(): void
     {
         $generic = $this->makeVendor(['name' => 'Gift Hub', 'slug' => 'gift-hub']);
         $this->makeGift(['name' => 'Birthday E-card']);
@@ -167,10 +167,22 @@ final class LandingPageTest extends AppFeatureTestCase
 
         $body = $this->body();
 
-        foreach (['Add to your greeting', 'Birthday E-card', 'Hub Airtime', 'From Gift Hub', 'Delivered to their door', 'Flower Bouquet', 'From Katale'] as $text) {
-            $this->assertStringContainsString($text, $body);
+        $this->assertSame(1, preg_match('#<ul class="gc-grid">(.*?)</ul>\s*<p class="hp-gifts-note">#s', $body, $grid), 'One grid for every gift.');
+        foreach (['Birthday E-card', 'Hub Airtime', 'From Gift Hub', 'Flower Bouquet', 'From Katale', 'Goes with a greeting', 'Delivered to their door'] as $text) {
+            $this->assertStringContainsString($text, $grid[1]);
         }
+        $this->assertSame(3, substr_count($grid[1], '<li class="gc'), 'Ours, the generic vendor\'s and the partner shop\'s, side by side.');
         $this->assertSame(1, substr_count($body, 'gifts/cart/add'), 'Only the delivered gift is bought with the cart.');
+    }
+
+    public function testAPartnerShopGiftIsFeaturedEvenWhenWeHaveManyOfOurOwn(): void
+    {
+        for ($i = 1; $i <= 10; $i++) {
+            $this->makeGift(['name' => 'Our Gift ' . $i, 'price' => 1000 * $i]);
+        }
+        $this->makeHostedGift(['name' => 'Flower Bouquet', 'price' => 90000]);
+
+        $this->assertStringContainsString('Flower Bouquet', $this->body(), 'The shop gift takes a turn rather than waiting behind all of ours.');
     }
 
     public function testAGiftOfOursLeadsIntoAGreetingAndNeverTheCart(): void

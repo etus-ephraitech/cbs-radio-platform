@@ -21,6 +21,9 @@ class LandingController extends BaseController
 {
     private const DAY_NAMES = [1 => 'Mon', 2 => 'Tue', 3 => 'Wed', 4 => 'Thu', 5 => 'Fri', 6 => 'Sat', 7 => 'Sun'];
 
+    /** How many gifts the homepage shows: two rows of four on a wide screen. */
+    private const FEATURED_GIFTS = 8;
+
     private const GIFT_TYPE_LABELS = [
         'ecard'      => 'E-card',
         'airtime'    => 'Airtime',
@@ -173,20 +176,20 @@ class LandingController extends BaseController
     }
 
     /**
-     * The gifts for the homepage: up to six that can be added to a greeting and up to eight delivered to the door
-     * by a hosted-checkout partner (Katale), which are bought with the gift cart. Each carries 'hosted' so the page
-     * knows which group and which button it belongs to.
+     * The gifts for the homepage, all together: our own (added to a greeting, paid once) and every vendor's,
+     * including those delivered by a hosted-checkout partner (Katale) and bought with the gift cart. Each carries
+     * 'hosted' so the card knows which button it gets.
      *
-     * Each group is shared out between its suppliers in turn (ours, then each vendor, cheapest first), so one
-     * supplier with many gifts cannot push every other vendor's gifts off the page. A gift from a vendor that has
-     * been switched off is left out, and so is a delivered gift that is out of stock, so the page never offers what
-     * the booking or the cart would refuse.
+     * The places are shared between suppliers in turn (ours, then each vendor, cheapest first), so the grid is a mix
+     * and no supplier with many gifts can push the others off the page. A gift from a vendor that has been switched
+     * off is left out, and so is a delivered gift known to be out of stock, so the page never offers what the
+     * booking or the cart would refuse.
      *
-     * @return array<int, array<string, mixed>> the greeting gifts first, then the delivered ones
+     * @return array<int, array<string, mixed>>
      */
     protected function featuredGifts(): array
     {
-        $own = $hosted = [];
+        $gifts = [];
 
         foreach ((new GiftModel())->active() as $gift) {
             $isVendor = $gift['source'] === GiftModel::SOURCE_VENDOR;
@@ -195,18 +198,16 @@ class LandingController extends BaseController
                 continue;
             }
 
-            if ($isVendor && in_array($gift['vendor_driver'] ?? '', GiftVendorModel::HOSTED_DRIVERS, true)) {
-                if (isset($gift['stock_available']) && (int) $gift['stock_available'] === 0) {
-                    continue;
-                }
+            $hosted = $isVendor && in_array($gift['vendor_driver'] ?? '', GiftVendorModel::HOSTED_DRIVERS, true);
 
-                $hosted[] = $gift + ['hosted' => true];
-            } else {
-                $own[] = $gift + ['hosted' => false];
+            if ($hosted && isset($gift['stock_available']) && (int) $gift['stock_available'] === 0) {
+                continue;
             }
+
+            $gifts[] = $gift + ['hosted' => $hosted];
         }
 
-        return array_merge($this->shareBetweenSuppliers($own, 6), $this->shareBetweenSuppliers($hosted, 8));
+        return $this->shareBetweenSuppliers($gifts, self::FEATURED_GIFTS);
     }
 
     /**
